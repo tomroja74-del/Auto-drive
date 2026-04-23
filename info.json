@@ -1,0 +1,294 @@
+{
+  "name": "Extraer_info_drive",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1pKoAfCjbjWHnm5eWI987wEkPEtMzMO49",
+          "mode": "list",
+          "cachedResultName": "IMG",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1pKoAfCjbjWHnm5eWI987wEkPEtMzMO49"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "ee3098fa-efea-4024-b77d-93f755abf916",
+      "name": "Get PDF or Images",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "position": [
+        656,
+        1264
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Th2cNJKtJ2LTLvD0",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json.mimeType}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "application/pdf",
+              "outputKey": "pdf"
+            },
+            {
+              "operation": "contains",
+              "value2": "image/",
+              "outputKey": "image"
+            }
+          ]
+        }
+      },
+      "id": "2a314486-3f95-4962-8ba0-ec5e7bb43684",
+      "name": "Route based on PDF or Image",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        976,
+        1264
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Get PDF or Images').item.json.id }}"
+        },
+        "options": {}
+      },
+      "id": "2766282a-96c2-4cfd-b228-0745054a0d42",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1408,
+        1536
+      ],
+      "executeOnce": true,
+      "retryOnFail": false,
+      "typeVersion": 3,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Th2cNJKtJ2LTLvD0",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "maxPages": 0
+        }
+      },
+      "id": "f8274a84-600f-40bf-a116-53cd4043c0a5",
+      "name": "Extract data from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        1712,
+        1072
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6c4a8d3c-2e39-4381-b4ef-c640a258deb6",
+      "name": "Convert to CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        2048,
+        1072
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "={{ $json['0'].content[0].text }}",
+        "options": {}
+      },
+      "id": "ff9dc378-2877-4f5d-bc51-d82331298b86",
+      "name": "Convert to CSV2",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        2128,
+        1536
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-2024-05-13",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-2024-05-13"
+        },
+        "text": "Se te da una captura de pantalla de transacciones de pago. Lee la imagen y exporta todas las transacciones como CSV. Agrega una columna llamada category y, según la información, asigna un nombre de categoría. Devuelve solo los datos en formato CSV comenzando con la fila de encabezados.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1792,
+        1536
+      ],
+      "id": "6ec14f58-9d0d-40ec-96ab-5f4d6d530da4",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "ODuxEPRPrVhJDy9K",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.webViewLink }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "8abf9d5c-cbf8-41ae-ae2a-c9ee517270d2",
+      "name": "Download Image1",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1376,
+        1072
+      ],
+      "executeOnce": true,
+      "retryOnFail": false,
+      "typeVersion": 3,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Th2cNJKtJ2LTLvD0",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Convert to CSV": {
+      "main": [
+        []
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to CSV2": {
+      "main": [
+        []
+      ]
+    },
+    "Get PDF or Images": {
+      "main": [
+        [
+          {
+            "node": "Route based on PDF or Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract data from PDF": {
+      "main": [
+        [
+          {
+            "node": "Convert to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route based on PDF or Image": {
+      "main": [
+        [
+          {
+            "node": "Download Image1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Convert to CSV2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image1": {
+      "main": [
+        [
+          {
+            "node": "Extract data from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bc0e4963-395d-4f82-bf16-0388dc4c7b2f",
+  "meta": {
+    "templateId": "7754",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c3aef1845283f4fd689bac57928c3dc814f7c48dfd4cf35434db0cff1b5b0ec1"
+  },
+  "id": "z1i9csXZZtx5MycN",
+  "tags": []
+}
